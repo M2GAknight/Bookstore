@@ -8,7 +8,8 @@ CMakeFiles/
 CMakeCache.txt
 *.o
 *.obj
-
+*.dat
+*.idx
 # 评测脚本运行期产物
 /testcases/
 /test_output/
