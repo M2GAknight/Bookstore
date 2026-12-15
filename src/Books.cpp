@@ -153,3 +153,18 @@ vector<BookRec> Books::query(Field f, const char *v)
               { return strcmp(a.isbn, b.isbn) < 0; });
     return ans;
 }
+
+vector<BookRec> Books::foreach()
+{
+    vector<BookRec> ans;
+    file.seekg(0, ios::end);
+    long long sz = (long long)file.tellg();
+    int n = (int)(sz / (long long)sizeof(BookRec));
+    for (int i = 0; i < n;i++) 
+    {
+        ans.push_back(get(i));
+    }
+     std::sort(ans.begin(), ans.end(), [](const BookRec &a, const BookRec &b)
+              { return strcmp(a.isbn, b.isbn) < 0; });
+    return ans;
+}

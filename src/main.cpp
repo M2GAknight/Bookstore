@@ -4,11 +4,11 @@
 #include "BlockList.h"
 #include "session.h"
 #include "Books.h"
-#include<set>
-using std::set;
+#include <set>
 using std::cin;
 using std::cout;
 using std::endl;
+using std::set;
 int main()
 {
     string line;
@@ -91,11 +91,81 @@ int main()
                 books.put(slot, r);
                 session.rename_selected(oldIsbn, r.isbn);
             }
-            else if(com.key=="show")
+            else if (com.key == "show")
             {
-                if(com.C.empty()) 
+                if (session.get_privilege() < 1)
+                    throw err("denied");
+                if (com.C.empty())
                 {
-                    
+                    vector<BookRec> u = books.foreach ();
+                    for (int i = 0; i < u.size(); i++)
+                    {
+                        printf("%s\t%s\t%s\t%s\t%lld.%02lld\t%d\n", u[i].isbn, u[i].name, u[i].author, u[i].keyword, u[i].price / 100, u[i].price % 100, u[i].stock);
+                    }
+                }
+                else
+                {
+                    canshu x = com.C[0];
+                    if (x.type == "ISBN")
+                    {
+                        vector<BookRec> u = books.query(Books::by_isbn, x.s.c_str());
+                        if (u.empty())
+                        {
+                            printf("\n");
+                        }
+                        else
+                        {
+                            for (int i = 0; i < u.size(); i++)
+                            {
+                                printf("%s\t%s\t%s\t%s\t%lld.%02lld\t%d\n", u[i].isbn, u[i].name, u[i].author, u[i].keyword, u[i].price / 100, u[i].price % 100, u[i].stock);
+                            }
+                        }
+                    }
+                    else if (x.type == "BookName")
+                    {
+                        vector<BookRec> u = books.query(Books::by_name, x.s.c_str());
+                        if (u.empty())
+                        {
+                            printf("\n");
+                        }
+                        else
+                        {
+                            for (int i = 0; i < u.size(); i++)
+                            {
+                                printf("%s\t%s\t%s\t%s\t%lld.%02lld\t%d\n", u[i].isbn, u[i].name, u[i].author, u[i].keyword, u[i].price / 100, u[i].price % 100, u[i].stock);
+                            }
+                        }
+                    }
+                    else if (x.type == "Author")
+                    {
+                        vector<BookRec> u = books.query(Books::by_author, x.s.c_str());
+                        if (u.empty())
+                        {
+                            printf("\n");
+                        }
+                        else
+                        {
+                            for (int i = 0; i < u.size(); i++)
+                            {
+                                printf("%s\t%s\t%s\t%s\t%lld.%02lld\t%d\n", u[i].isbn, u[i].name, u[i].author, u[i].keyword, u[i].price / 100, u[i].price % 100, u[i].stock);
+                            }
+                        }
+                    }
+                    else if (x.type == "Keyword")
+                    {
+                        vector<BookRec> u = books.query(Books::by_keyword, x.s.c_str());
+                        if (u.empty())
+                        {
+                            printf("\n");
+                        }
+                        else
+                        {
+                            for (int i = 0; i < u.size(); i++)
+                            {
+                                printf("%s\t%s\t%s\t%s\t%lld.%02lld\t%d\n", u[i].isbn, u[i].name, u[i].author, u[i].keyword, u[i].price / 100, u[i].price % 100, u[i].stock);
+                            }
+                        }
+                    }
                 }
             }
         }

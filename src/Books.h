@@ -32,4 +32,5 @@ public:
     bool has(const char *_isbn);
     int slotof(const char *_isbn);
     vector<BookRec> query(Field f, const char *v);
+    vector<BookRec> foreach();
 };
