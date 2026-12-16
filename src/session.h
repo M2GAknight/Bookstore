@@ -16,7 +16,7 @@ public:
     }
     
 };
-class session
+class Session
 {
 private:
     vector<Signstate> signStack;

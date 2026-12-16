@@ -24,6 +24,12 @@ public:
         i = p;
         s = "";
     }
+    canshu(string t, long long p)
+    {
+        type = t;
+        i = p;
+        s = "";
+    }
 };
 class command
 {

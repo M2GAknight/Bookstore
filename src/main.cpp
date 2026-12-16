@@ -4,6 +4,7 @@
 #include "BlockList.h"
 #include "session.h"
 #include "Books.h"
+#include "Users.h"
 #include <set>
 using std::cin;
 using std::cout;
@@ -13,7 +14,8 @@ int main()
 {
     string line;
     Books books;
-    session session;
+    Users users;
+    Session session;
     while (getline(cin, line))
     {
         if (line.size() == 0)
@@ -75,6 +77,8 @@ int main()
                     else if (u.type == "ISBN")
                     {
                         string t = u.s;
+                        if (books.has(t.c_str()))
+                            throw err("already used that isbn");
                         if (t.size() >= 21)
                             throw err("too long");
                         if (t.empty())
@@ -167,6 +171,151 @@ int main()
                         }
                     }
                 }
+            }
+            else if (com.key == "su")
+            {
+                vector<UserRec> u = users.query(com.C[0].s.c_str());
+                if (u.empty())
+                    throw err("not found that user!");
+                UserRec q = u[0];
+                if (com.C.size() == 1)
+                {
+                    if (q.privilege < session.get_privilege())
+                    {
+                        session.login(q.id, q.privilege);
+                    }
+                    else
+                        throw err("not enough privilege");
+                }
+                else
+                {
+                    if (strcmp(q.passwd, com.C[1].s.c_str()) != 0)
+                        throw err("wrong password");
+                    else
+                        session.login(q.id, q.privilege);
+                }
+            }
+            else if (com.key == "logout")
+            {
+                session.logout();
+            }
+            else if (com.key == "useradd")
+            {
+                if (session.get_privilege() < 3)
+                    throw err("nishenmejibie");
+                string _id = com.C[0].s, _password = com.C[1].s, _name = com.C[3].s;
+                int _pri = com.C[2].i;
+                if (session.get_privilege() <= _pri)
+                    throw err("nishenmejibie");
+                if (users.has(_id.c_str()))
+                    throw err("chongfu id");
+                int slot = users.create(_id.c_str());
+                UserRec r{};
+                strncpy(r.id, _id.c_str(), sizeof(r.id) - 1);
+                strncpy(r.name, _name.c_str(), sizeof(r.name) - 1);
+                strncpy(r.passwd, _password.c_str(), sizeof(r.passwd) - 1);
+                r.privilege = _pri;
+                users.put(slot, r);
+            }
+            else if (com.key == "register")
+            {
+                string _id = com.C[0].s, _password = com.C[1].s, _name = com.C[2].s;
+                if (users.has(_id.c_str()))
+                    throw err("chongfu id");
+                int slot = users.create(_id.c_str());
+                UserRec r{};
+                strncpy(r.id, _id.c_str(), sizeof(r.id) - 1);
+                strncpy(r.name, _name.c_str(), sizeof(r.name) - 1);
+                strncpy(r.passwd, _password.c_str(), sizeof(r.passwd) - 1);
+                r.privilege = 1;
+                users.put(slot, r);
+            }
+            else if (com.key == "passwd")
+            {
+                if (session.get_privilege() < 1)
+                    throw err("nishenmejibie");
+                vector<UserRec> u = users.query(com.C[0].s.c_str());
+                if (u.empty())
+                    throw err("not found that user!");
+                UserRec q = u[0];
+                string _id = com.C[0].s, _password = com.C[1].s, _name = q.name;
+                int slot = users.slotof(_id.c_str());
+                if (com.C.size() == 2)
+                {
+                    if (session.get_privilege() == 7)
+                    {
+                        UserRec r{};
+                        strncpy(r.id, _id.c_str(), sizeof(r.id) - 1);
+                        strncpy(r.name, _name.c_str(), sizeof(r.name) - 1);
+                        strncpy(r.passwd, _password.c_str(), sizeof(r.passwd) - 1);
+                        r.privilege = q.privilege;
+                        users.put(slot, r);
+                    }
+                    else
+                        throw err("need old password");
+                }
+                else
+                {
+                    _password = com.C[2].s;
+                    if (strcmp(q.passwd, com.C[1].s.c_str()) != 0)
+                        throw err("wrong password");
+                    else
+                    {
+                        UserRec r{};
+                        strncpy(r.id, _id.c_str(), sizeof(r.id) - 1);
+                        strncpy(r.name, _name.c_str(), sizeof(r.name) - 1);
+                        strncpy(r.passwd, _password.c_str(), sizeof(r.passwd) - 1);
+                        r.privilege = q.privilege;
+                        users.put(slot, r);
+                    }
+                }
+            }
+            else if (com.key == "delete")
+            {
+                if (session.get_privilege() < 7)
+                    throw err("nishenmejibie");
+                string u = com.C[0].s;
+                if (!users.has(u.c_str()))
+                    throw err("no such user!");
+                if (session.is_online(u))
+                    throw err("already online");
+                users.erase(u.c_str());
+            }
+            else if (com.key == "quit" || com.key == "exit")
+                break;
+            else if (com.key == "import")
+            {
+                if (session.get_privilege() < 3)
+                    throw err("nishenmejibie");
+                string nisbn = session.selected_isbn();
+                int num = com.C[0].i;
+                long long cost = com.C[1].i;
+                if (!(num > 0 && cost > 0))
+                    throw err("why negetive?");
+                int slot = books.slotof(nisbn.c_str());
+                BookRec r = books.get(slot);
+                r.stock += num;
+                books.put(slot, r);
+                // TODO:ADD FINANCE jilu;
+            }
+            else if (com.key == "buy")
+            {
+                if (session.get_privilege() < 1)
+                    throw err("nishenmejibie");
+                string nisbn = com.C[0].s;
+                long long num = com.C[1].i;
+                if (!(num > 0))
+                    throw err("why negetive?");
+                int slot = books.slotof(nisbn.c_str());
+                if(slot==-1) throw err("not has that book!");
+                BookRec r = books.get(slot);
+                long long price=r.price;
+                r.stock -= num;
+                if(r.stock<0) throw err("not enough book");
+                books.put(slot, r);
+                long long totp=price*num;
+                printf("%lld.%02lld\n",totp/100,totp%100);
+                // TODO:ADD FINANCE jilu;
             }
         }
         catch (const err &u)

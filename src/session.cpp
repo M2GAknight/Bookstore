@@ -1,6 +1,6 @@
 #include "session.h"
 #include "err.h"
-int session::get_privilege()
+int Session::get_privilege()
 {
     if (signStack.empty())
         return 0;
@@ -8,7 +8,7 @@ int session::get_privilege()
         return signStack.back().privilege;
 }
 
-void session::logout()
+void Session::logout()
 {
     if (signStack.empty())
         throw(err("haven't login"));
@@ -16,19 +16,19 @@ void session::logout()
     return;
 }
 
-void session::login(string id, int priv)
+void Session::login(string id, int priv)
 {
     signStack.push_back(Signstate(id, priv));
 }
 
-string session::currentUser()
+string Session::currentUser()
 {
     if (signStack.empty())
         throw(err("haven't login"));
     return signStack.back().id;
 }
 
-bool session::has_selected()
+bool Session::has_selected()
 {
     if (signStack.empty())
         throw(err("haven't login"));
@@ -36,7 +36,7 @@ bool session::has_selected()
     return 1;
 }
 
-string session::selected_isbn()
+string Session::selected_isbn()
 {
     if (signStack.empty())
         throw(err("haven't login"));
@@ -44,7 +44,7 @@ string session::selected_isbn()
     return signStack.back().selectedISBN;
 }
 
-bool session::is_online(string id)
+bool Session::is_online(string id)
 {
     for(auto x:signStack)
     {
@@ -53,14 +53,14 @@ bool session::is_online(string id)
     return 0;
 }
 
-void session::select(string isbn)
+void Session::select(string isbn)
 {
     if (signStack.empty())
         throw(err("haven't login"));
     signStack.back().selectedISBN=isbn;
 }
 
-void session::rename_selected(string old, string renew)
+void Session::rename_selected(string old, string renew)
 {
     for(auto& x:signStack)
     {
@@ -68,7 +68,7 @@ void session::rename_selected(string old, string renew)
     }
 }
 
-bool session::is_login()
+bool Session::is_login()
 {
     return (!signStack.empty());
 }

@@ -107,7 +107,7 @@ command::command(string s)
             throw err("useradd arg num wrong");
         C.push_back(canshu("UserID", tok[1]));
         C.push_back(canshu("Password", tok[2]));
-        C.push_back(canshu("Privilege", tok[3]));
+        C.push_back(canshu("Privilege", (int)(tok[3][0]-'0')));
         C.push_back(canshu("Username", tok[4]));
     }
     else if (key == "delete")
