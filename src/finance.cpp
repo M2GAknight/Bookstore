@@ -47,5 +47,6 @@ Total Finance::recentSums(int k)
 
 void Total::output() const
 {
-    printf("+ %lld.%02lld - %lld.%02lld\n", totin / 100, totin % 100, totout / 100, totout % 100);
+    long long fi = (long long)(totin % 100), fo = (long long)(totout % 100);
+    printf("+ %s.%02lld - %s.%02lld\n",s128(totin / 100).c_str(), fi,s128(totout / 100).c_str(), fo);
 }

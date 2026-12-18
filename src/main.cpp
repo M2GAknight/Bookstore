@@ -18,10 +18,10 @@ int main()
     Users users;
     Session session;
     Finance finance;
-    int c;//这里用int是因为cin>>char没法读空白和EOF
+    int c; // 这里用int是因为cin>>char没法读空白和EOF
     while (1)
     {
-        c=cin.get();
+        c = cin.get();
         if (c != EOF && c != '\n' && c != '\r')
         {
             line.push_back((char)c);
@@ -328,10 +328,11 @@ int main()
                     if (r.stock < 0)
                         throw err("not enough book");
                     books.put(slot, r);
-                    long long totp = price * num;
-                    printf("%lld.%02lld\n", totp / 100, totp % 100);
+                    __int128 totp = (__int128)price * num;
+                    long long frac = (long long)(totp % 100);
+                    printf("%s.%02lld\n", s128(totp / 100).c_str(), frac);
                     finance.add(FinanceRecord(totp, 1));
-                    // TODO:ADD FINANCE jilu;
+
                 }
                 else if (com.key == "show finance")
                 {
@@ -364,6 +365,7 @@ int main()
             }
             line.clear();
         }
-        if (c == EOF) break;   
+        if (c == EOF)
+            break;
     }
 }

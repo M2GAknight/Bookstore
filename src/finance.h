@@ -7,16 +7,16 @@ using std::ios;
 class FinanceRecord
 {
 public:
-    long long cent;
+    __int128 cent;
     long long pd;
-    FinanceRecord(long long c = 0, long long p = 0)
+    FinanceRecord(__int128 c = 0, long long p = 0)
     {
         cent = c, pd = p;
     }
 };
 struct Total
 {
-    long long totin, totout;
+    __int128 totin, totout;
     void output() const;
 };
 
