@@ -10,9 +10,21 @@ vector<string> command::div(string s)
     vector<string> ans;
     string cur;
     bool inQuote = false;
+    int p = s.find_first_not_of(' '); 
+    int q=p;
+    if(p!=string::npos)
+    {
+        q=s.find(' ',p);
+    }
+    string head;
+    if(p!=string::npos)
+    {
+        head=s.substr(p, q == string::npos ? string::npos : q - p);
+    }
+    bool ok = (head == "show" || head == "modify");
     for (char c : s)
     {
-        if (c == '"' && (inQuote || cur == "-name=" || cur == "-author=" || cur == "-keyword="))
+        if (ok && c == '"' && (inQuote || cur == "-name=" || cur == "-author=" || cur == "-keyword="))
         {
             inQuote = !inQuote;
             cur.push_back(c);
