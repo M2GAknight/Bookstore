@@ -36,7 +36,6 @@ class command
 public:
     static vector<string> div(string s);
     static int stoi(string s);
-    static bool check(string s);
     static long long tocent(string s);
     string key;
     vector<canshu> C;

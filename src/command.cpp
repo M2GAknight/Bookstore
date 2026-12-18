@@ -2,17 +2,35 @@
 #include <vector>
 #include <sstream>
 #include "command.h"
-#include"err.h"
+#include "err.h"
 using std::string;
 using std::vector;
 vector<string> command::div(string s)
 {
     vector<string> ans;
-    std::istringstream iss(s);
-    string tok;
-    while (iss >> tok)
+    string cur;
+    for (char c : s)
     {
-        ans.push_back(tok);
+        if (c == ' ')
+        {
+            if (!cur.empty())
+            {
+                ans.push_back(cur);
+                cur.clear();
+            }
+        }
+        else
+        {
+            unsigned char uc = static_cast<unsigned char>(c);
+            if (uc < 32 || uc >= 127)
+                throw err("whatsthis"); // 学来的判断非法字符的写法
+            cur.push_back(c);
+        }
+    }
+    if (!cur.empty())
+    {
+        ans.push_back(cur);
+        cur.clear();
     }
     return ans;
 }
@@ -107,7 +125,7 @@ command::command(string s)
             throw err("useradd arg num wrong");
         C.push_back(canshu("UserID", tok[1]));
         C.push_back(canshu("Password", tok[2]));
-        C.push_back(canshu("Privilege", (int)(tok[3][0]-'0')));
+        C.push_back(canshu("Privilege", (int)(tok[3][0] - '0')));
         C.push_back(canshu("Username", tok[4]));
     }
     else if (key == "delete")
