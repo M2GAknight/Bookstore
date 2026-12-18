@@ -52,26 +52,15 @@ int command::stoi(string s) // 将一个正数从字符串模式转为int模式�
 }
 long long command::tocent(string s)
 {
-    int pos = -1;
-    for (int i = 0; i < s.size(); i++)
-    {
-        if ((s[i] < '0' || s[i] > '9') && s[i] != '.')
-            throw err("wrong tocent");
-        if (s[i] == '.')
-        {
-            if (pos != -1)
-                throw err("too many .");
-            pos = i;
-        }
-    }
-    if (pos == s.size() - 2 && pos != -1)
-        s = s + '0';
-    if (s.size() == 0 || (s.size() == 1 && pos != -1))
-        throw err("wrong tocent");
-    if (pos == -1)
+    check_xiaoshu(s);
+    size_t pos = s.find('.');
+    if (pos == string::npos)
         return std::stoll(s) * 100;
-    else
-        return std::stoll(s.substr(0, pos)) * 100 + std::stoll(s.substr(pos + 1));
+    long long ip = std::stoll(s.substr(0, pos));
+    long long f = (s[pos + 1] - '0') * 10;
+    if (pos + 2 < s.size())
+        f += s[pos + 2] - '0';
+    return ip * 100 + f;
 }
 bool command::check_yinhao(string v)
 {
@@ -83,6 +72,48 @@ bool command::check_yinhao(string v)
     {
         throw err("youyinhao");
     }
+    return 1;
+}
+bool command::check_id(string v)
+{
+    if (v.size() > 30)
+        throw err("too long!!");
+    for (int i = 0; i < v.size(); i++)
+    {
+        if (!((v[i] >= '0' && v[i] <= '9') || (v[i] >= 'A' && v[i] <= 'Z') || (v[i] >= 'a' && v[i] <= 'z') || v[i] == '_'))
+            throw err("bad id");
+    }
+    return 1;
+}
+bool command::check_name(string v)
+{
+    if (v.size() > 30)
+        throw err("too long!!");
+    return 1;
+}
+bool command::check_xiaoshu(string v)
+{
+    if (v.size() == 0 || v.size() > 13)
+        throw err("wrong price");
+    int pos = -1;
+    for (int i = 0; i < v.size(); i++)
+    {
+        if (v[i] >= '0' && v[i] <= '9')
+            continue;
+        if (v[i] == '.' && pos == -1)
+        {
+            pos = i;
+            continue;
+        }
+        throw err("wrong price");
+    }
+    if (pos == -1)
+        return 1;
+    if (pos == 0)
+        throw err("wrong price");
+    int frac = (int)v.size() - pos - 1;
+    if (frac < 1 || frac > 2)
+        throw err("wrong price");
     return 1;
 }
 command::command(string s)
@@ -106,9 +137,11 @@ command::command(string s)
             throw err("su too low arg");
         if (tok.size() >= 4)
             throw err("su too much arg");
+        check_id(tok[1]);
         C.push_back(canshu("UserID", tok[1]));
         if (tok.size() == 3)
         {
+            check_id(tok[2]);
             C.push_back(canshu("Password", tok[2]));
         }
     }
@@ -116,6 +149,9 @@ command::command(string s)
     {
         if (tok.size() != 4)
             throw err("register num wrong");
+        check_id(tok[1]);
+        check_id(tok[2]);
+        check_name(tok[3]);
         C.push_back(canshu("UserID", tok[1]));
         C.push_back(canshu("Password", tok[2]));
         C.push_back(canshu("Username", tok[3]));
@@ -126,29 +162,40 @@ command::command(string s)
             throw err("passwd arg too low");
         else if (tok.size() > 4)
             throw err("passwd arg too much");
+        check_id(tok[1]);
         C.push_back(canshu("UserID", tok[1]));
         if (tok.size() == 4)
         {
+            check_id(tok[2]);
+            check_id(tok[3]);
             C.push_back(canshu("CurrentPassword", tok[2]));
             C.push_back(canshu("NewPassword", tok[3]));
         }
         else
+        {
+            check_id(tok[2]);
             C.push_back(canshu("NewPassword", tok[2]));
+        }
     }
     else if (key == "useradd")
     {
-        if (tok.size() < 5)
+        if (tok.size() != 5)
             throw err("useradd arg num wrong");
+        check_id(tok[1]);
+        check_id(tok[2]);
         C.push_back(canshu("UserID", tok[1]));
         C.push_back(canshu("Password", tok[2]));
-        if(tok[3].size()!=1||tok[3][0]>'9'||tok[3][0]<'0') throw err("wrong privilege");
+        if (tok[3].size() != 1 || (tok[3][0] != '1' && tok[3][0] != '3' && tok[3][0] != '7'))
+            throw err("wrong privilege");
         C.push_back(canshu("Privilege", (int)(tok[3][0] - '0')));
+        check_name(tok[4]);
         C.push_back(canshu("Username", tok[4]));
     }
     else if (key == "delete")
     {
         if (tok.size() != 2)
             throw err("delete arg num wrong");
+        check_id(tok[1]);
         C.push_back(canshu("UserID", tok[1]));
     }
     else if (key == "show" && ((tok.size() == 1) || (tok[1] != "finance")))
@@ -203,7 +250,8 @@ command::command(string s)
     {
         if (tok.size() != 2)
             throw err("select arg num wrong");
-        if(tok[1].size()>20) throw err("too long ISBN");
+        if (tok[1].size() > 20)
+            throw err("too long ISBN");
         C.push_back(canshu("ISBN", tok[1]));
     }
     else if (key == "modify")
@@ -231,7 +279,7 @@ command::command(string s)
                             throw err("need yinhao pls in modify");
                         v = v.substr(1, v.size() - 2);
                     }
-                    if (j != 0&&j!=4)
+                    if (j != 0 && j != 4)
                     {
                         check_yinhao(v);
                     }

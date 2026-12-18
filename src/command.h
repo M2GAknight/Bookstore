@@ -38,6 +38,9 @@ public:
     static int stoi(string s);
     static long long tocent(string s);
     static bool check_yinhao(string v);
+    static bool check_id(string v);
+    static bool check_name(string v);
+    static bool check_xiaoshu(string v);
     string key;
     vector<canshu> C;
     command(string s);
