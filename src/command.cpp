@@ -137,10 +137,11 @@ command::command(string s)
     }
     else if (key == "useradd")
     {
-        if (tok.size() != 5)
+        if (tok.size() < 5)
             throw err("useradd arg num wrong");
         C.push_back(canshu("UserID", tok[1]));
         C.push_back(canshu("Password", tok[2]));
+        if(tok[3].size()!=1||tok[3][0]>'9'||tok[3][0]<'0') throw err("wrong privilege");
         C.push_back(canshu("Privilege", (int)(tok[3][0] - '0')));
         C.push_back(canshu("Username", tok[4]));
     }
@@ -202,6 +203,7 @@ command::command(string s)
     {
         if (tok.size() != 2)
             throw err("select arg num wrong");
+        if(tok[1].size()>20) throw err("too long ISBN");
         C.push_back(canshu("ISBN", tok[1]));
     }
     else if (key == "modify")

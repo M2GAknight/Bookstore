@@ -5,7 +5,7 @@
 #include "session.h"
 #include "Books.h"
 #include "Users.h"
-#include"finance.h"
+#include "finance.h"
 #include <set>
 using std::cin;
 using std::cout;
@@ -20,6 +20,9 @@ int main()
     Finance finance;
     while (getline(cin, line))
     {
+        if (!line.empty() && line.back() == '\r')
+            line.pop_back();//防止后面有回车键粘连
+
         if (line.size() == 0)
             continue;
         try
@@ -108,6 +111,7 @@ int main()
                     {
                         printf("%s\t%s\t%s\t%s\t%lld.%02lld\t%d\n", u[i].isbn, u[i].name, u[i].author, u[i].keyword, u[i].price / 100, u[i].price % 100, u[i].stock);
                     }
+                    if (u.empty()) printf("\n");
                 }
                 else
                 {
@@ -310,33 +314,38 @@ int main()
                 if (!(num > 0))
                     throw err("why negetive?");
                 int slot = books.slotof(nisbn.c_str());
-                if(slot==-1) throw err("not has that book!");
+                if (slot == -1)
+                    throw err("not has that book!");
                 BookRec r = books.get(slot);
-                long long price=r.price;
+                long long price = r.price;
                 r.stock -= num;
-                if(r.stock<0) throw err("not enough book");
+                if (r.stock < 0)
+                    throw err("not enough book");
                 books.put(slot, r);
-                long long totp=price*num;
-                printf("%lld.%02lld\n",totp/100,totp%100);
+                long long totp = price * num;
+                printf("%lld.%02lld\n", totp / 100, totp % 100);
                 finance.add(FinanceRecord(totp, 1));
                 // TODO:ADD FINANCE jilu;
             }
-            else if(com.key=="show finance")
+            else if (com.key == "show finance")
             {
-                if(session.get_privilege()<7) throw err("nishenmejibie");
-                if(com.C.empty())
+                if (session.get_privilege() < 7)
+                    throw err("nishenmejibie");
+                if (com.C.empty())
                 {
-                    Total t=finance.recentSums(finance.count());
+                    Total t = finance.recentSums(finance.count());
                     t.output();
                 }
                 else
                 {
-                    int k=com.C[0].i;
-                    if(k>finance.count()) throw err("meinameduojiaoyi");
-                    if(k==0) cout<<"\n";
-                    else 
+                    int k = com.C[0].i;
+                    if (k > finance.count())
+                        throw err("meinameduojiaoyi");
+                    if (k == 0)
+                        cout << "\n";
+                    else
                     {
-                        Total t=finance.recentSums(k);
+                        Total t = finance.recentSums(k);
                         t.output();
                     }
                 }
