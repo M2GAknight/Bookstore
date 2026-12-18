@@ -12,7 +12,7 @@ vector<string> command::div(string s)
     bool inQuote = false;
     for (char c : s)
     {
-        if (c == '"' && (inQuote || (!cur.empty() && cur.back() == '=')))
+        if (c == '"' && (inQuote || cur == "-name=" || cur == "-author=" || cur == "-keyword="))
         {
             inQuote = !inQuote;
             cur.push_back(c);

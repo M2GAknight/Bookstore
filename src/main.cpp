@@ -109,7 +109,7 @@ int main()
                     vector<BookRec> u = books.foreach ();
                     for (int i = 0; i < u.size(); i++)
                     {
-                        printf("%s\t%s\t%s\t%s\t%lld.%02lld\t%d\n", u[i].isbn, u[i].name, u[i].author, u[i].keyword, u[i].price / 100, u[i].price % 100, u[i].stock);
+                        printf("%s\t%s\t%s\t%s\t%lld.%02lld\t%lld\n", u[i].isbn, u[i].name, u[i].author, u[i].keyword, u[i].price / 100, u[i].price % 100, u[i].stock);
                     }
                     if (u.empty()) printf("\n");
                 }
@@ -127,7 +127,7 @@ int main()
                         {
                             for (int i = 0; i < u.size(); i++)
                             {
-                                printf("%s\t%s\t%s\t%s\t%lld.%02lld\t%d\n", u[i].isbn, u[i].name, u[i].author, u[i].keyword, u[i].price / 100, u[i].price % 100, u[i].stock);
+                                printf("%s\t%s\t%s\t%s\t%lld.%02lld\t%lld\n", u[i].isbn, u[i].name, u[i].author, u[i].keyword, u[i].price / 100, u[i].price % 100, u[i].stock);
                             }
                         }
                     }
@@ -142,7 +142,7 @@ int main()
                         {
                             for (int i = 0; i < u.size(); i++)
                             {
-                                printf("%s\t%s\t%s\t%s\t%lld.%02lld\t%d\n", u[i].isbn, u[i].name, u[i].author, u[i].keyword, u[i].price / 100, u[i].price % 100, u[i].stock);
+                                printf("%s\t%s\t%s\t%s\t%lld.%02lld\t%lld\n", u[i].isbn, u[i].name, u[i].author, u[i].keyword, u[i].price / 100, u[i].price % 100, u[i].stock);
                             }
                         }
                     }
@@ -157,7 +157,7 @@ int main()
                         {
                             for (int i = 0; i < u.size(); i++)
                             {
-                                printf("%s\t%s\t%s\t%s\t%lld.%02lld\t%d\n", u[i].isbn, u[i].name, u[i].author, u[i].keyword, u[i].price / 100, u[i].price % 100, u[i].stock);
+                                printf("%s\t%s\t%s\t%s\t%lld.%02lld\t%lld\n", u[i].isbn, u[i].name, u[i].author, u[i].keyword, u[i].price / 100, u[i].price % 100, u[i].stock);
                             }
                         }
                     }
@@ -172,7 +172,7 @@ int main()
                         {
                             for (int i = 0; i < u.size(); i++)
                             {
-                                printf("%s\t%s\t%s\t%s\t%lld.%02lld\t%d\n", u[i].isbn, u[i].name, u[i].author, u[i].keyword, u[i].price / 100, u[i].price % 100, u[i].stock);
+                                printf("%s\t%s\t%s\t%s\t%lld.%02lld\t%lld\n", u[i].isbn, u[i].name, u[i].author, u[i].keyword, u[i].price / 100, u[i].price % 100, u[i].stock);
                             }
                         }
                     }

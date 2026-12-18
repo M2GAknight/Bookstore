@@ -8,7 +8,7 @@ public:
     long long price;
     char keyword[61];
     char author[61];
-    int stock;
+    long long stock;
 };
 class Books
 {
