@@ -9,21 +9,25 @@ vector<string> command::div(string s)
 {
     vector<string> ans;
     string cur;
+    bool inQuote = false;
     for (char c : s)
     {
-        if (c == ' ')
+        if (c == '"' && (inQuote || (!cur.empty() && cur.back() == '=')))
+        {
+            inQuote = !inQuote;
+            cur.push_back(c);
+        }
+        else if (c == ' ' && !inQuote)
         {
             if (!cur.empty())
-            {
                 ans.push_back(cur);
-                cur.clear();
-            }
+            cur.clear();
         }
         else
         {
             unsigned char uc = static_cast<unsigned char>(c);
             if (uc < 32 || uc >= 127)
-                throw err("whatsthis"); // 学来的判断非法字符的写法
+                throw err("whatsthis");
             cur.push_back(c);
         }
     }
@@ -68,6 +72,18 @@ long long command::tocent(string s)
         return std::stoll(s) * 100;
     else
         return std::stoll(s.substr(0, pos)) * 100 + std::stoll(s.substr(pos + 1));
+}
+bool command::check_yinhao(string v)
+{
+    if (v.empty())
+        throw err("empty");
+    if (v.size() > 60)
+        throw err("too long");
+    if (v.find('"') != string::npos)
+    {
+        throw err("youyinhao");
+    }
+    return 1;
 }
 command::command(string s)
 {
@@ -152,6 +168,18 @@ command::command(string s)
                         if (v.size() < 2 || v[0] != '\"' || v[v.size() - 1] != '\"')
                             throw err("need yinhao pls in show");
                         v = v.substr(1, v.size() - 2);
+
+                        if (i == 3)
+                        {
+                            if (v.find('|') != string::npos)
+                                throw err("toomany keyword");
+                        }
+                        check_yinhao(v);
+                    }
+                    if (i == 0)
+                    {
+                        if (v.empty() || v.size() > 20)
+                            throw err("bad isbn");
                     }
                     C.push_back(canshu(t[i], v));
                     return;
@@ -200,6 +228,10 @@ command::command(string s)
                         if (v.size() < 2 || v[0] != '\"' || v[v.size() - 1] != '\"')
                             throw err("need yinhao pls in modify");
                         v = v.substr(1, v.size() - 2);
+                    }
+                    if (j != 0&&j!=4)
+                    {
+                        check_yinhao(v);
                     }
                     if (j != 4)
                         C.push_back(canshu(t[j], v));

@@ -37,6 +37,7 @@ public:
     static vector<string> div(string s);
     static int stoi(string s);
     static long long tocent(string s);
+    static bool check_yinhao(string v);
     string key;
     vector<canshu> C;
     command(string s);
