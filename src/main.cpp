@@ -5,6 +5,7 @@
 #include "session.h"
 #include "Books.h"
 #include "Users.h"
+#include"finance.h"
 #include <set>
 using std::cin;
 using std::cout;
@@ -16,6 +17,7 @@ int main()
     Books books;
     Users users;
     Session session;
+    Finance finance;
     while (getline(cin, line))
     {
         if (line.size() == 0)
@@ -296,6 +298,7 @@ int main()
                 BookRec r = books.get(slot);
                 r.stock += num;
                 books.put(slot, r);
+                finance.add(FinanceRecord(cost, 0));
                 // TODO:ADD FINANCE jilu;
             }
             else if (com.key == "buy")
@@ -315,7 +318,28 @@ int main()
                 books.put(slot, r);
                 long long totp=price*num;
                 printf("%lld.%02lld\n",totp/100,totp%100);
+                finance.add(FinanceRecord(totp, 1));
                 // TODO:ADD FINANCE jilu;
+            }
+            else if(com.key=="show finance")
+            {
+                if(session.get_privilege()<7) throw err("nishenmejibie");
+                if(com.C.empty())
+                {
+                    Total t=finance.recentSums(finance.count());
+                    t.output();
+                }
+                else
+                {
+                    int k=com.C[0].i;
+                    if(k>finance.count()) throw err("meinameduojiaoyi");
+                    if(k==0) cout<<"\n";
+                    else 
+                    {
+                        Total t=finance.recentSums(k);
+                        t.output();
+                    }
+                }
             }
         }
         catch (const err &u)
