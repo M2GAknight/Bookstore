@@ -8,46 +8,16 @@ using std::vector;
 vector<string> command::div(string s)
 {
     vector<string> ans;
-    string cur;
-    bool inQuote = false;
-    int p = s.find_first_not_of(' '); 
-    int q=p;
-    if(p!=string::npos)
-    {
-        q=s.find(' ',p);
-    }
-    string head;
-    if(p!=string::npos)
-    {
-        head=s.substr(p, q == string::npos ? string::npos : q - p);
-    }
-    bool ok = (head == "show" || head == "modify");
     for (char c : s)
     {
-        if (ok && c == '"' && (inQuote || cur == "-name=" || cur == "-author=" || cur == "-keyword="))
-        {
-            inQuote = !inQuote;
-            cur.push_back(c);
-        }
-        else if (c == ' ' && !inQuote)
-        {
-            if (!cur.empty())
-                ans.push_back(cur);
-            cur.clear();
-        }
-        else
-        {
-            unsigned char uc = static_cast<unsigned char>(c);
-            if (uc < 32 || uc >= 127)
-                throw err("whatsthis");
-            cur.push_back(c);
-        }
+        unsigned char uc = (unsigned char)c;
+        if (uc < 32 || uc >= 127)
+            throw err("whatsthis");
     }
-    if (!cur.empty())
-    {
-        ans.push_back(cur);
-        cur.clear();
-    }
+    istringstream ss(s);
+    string tok;
+    while (ss >> tok)
+        ans.push_back(tok);
     return ans;
 }
 int command::stoi(string s) // 将一个正数从字符串模式转为int模式，错误返回-1;

@@ -6,6 +6,7 @@
 #include"err.h"
 using std::string;
 using std::vector;
+using std::istringstream;
 class canshu
 {
 public:
