@@ -6,6 +6,7 @@
 #include "Books.h"
 #include "Users.h"
 #include "finance.h"
+#include "log.h"
 #include <set>
 using std::cin;
 using std::cout;
@@ -18,6 +19,7 @@ int main()
     Users users;
     Session session;
     Finance finance;
+    Log logs;
     int c; // 这里用int是因为cin>>char没法读空白和EOF
     while (1)
     {
@@ -33,6 +35,12 @@ int main()
             try
             {
                 command com(line);
+                string actor;
+                if (session.is_login())
+                    actor = session.currentUser();
+                else
+                    actor = "-";
+                int priv = session.get_privilege();
                 if (com.key == "select")
                 {
                     if (session.get_privilege() < 3)
@@ -43,6 +51,7 @@ int main()
                         books.create(s.c_str());
                     }
                     session.select(s);
+                    logs.add(LogRecord(actor, "select", s, priv, 0, 0));
                 }
                 else if (com.key == "modify")
                 {
@@ -104,6 +113,7 @@ int main()
                     }
                     books.put(slot, r);
                     session.rename_selected(oldIsbn, r.isbn);
+                    logs.add(LogRecord(actor, "modify", r.isbn, priv, 0, 0));
                 }
                 else if (com.key == "show")
                 {
@@ -206,10 +216,12 @@ int main()
                         else
                             session.login(q.id, q.privilege);
                     }
+                    logs.add(LogRecord(actor, "su", q.id, priv, 0, 0));
                 }
                 else if (com.key == "logout")
                 {
                     session.logout();
+                    logs.add(LogRecord(actor, "logout", actor, priv, 0, 0));
                 }
                 else if (com.key == "useradd")
                 {
@@ -228,6 +240,7 @@ int main()
                     strncpy(r.passwd, _password.c_str(), sizeof(r.passwd) - 1);
                     r.privilege = _pri;
                     users.put(slot, r);
+                    logs.add(LogRecord(actor, "useradd", _id, priv, 0, 0));
                 }
                 else if (com.key == "register")
                 {
@@ -241,6 +254,7 @@ int main()
                     strncpy(r.passwd, _password.c_str(), sizeof(r.passwd) - 1);
                     r.privilege = 1;
                     users.put(slot, r);
+                    logs.add(LogRecord(actor, "register", _id, priv, 0, 0));
                 }
                 else if (com.key == "passwd")
                 {
@@ -281,6 +295,7 @@ int main()
                             users.put(slot, r);
                         }
                     }
+                    logs.add(LogRecord(actor, "passwd", _id, priv, 0, 0));
                 }
                 else if (com.key == "delete")
                 {
@@ -292,6 +307,7 @@ int main()
                     if (session.is_online(u))
                         throw err("already online");
                     users.erase(u.c_str());
+                    logs.add(LogRecord(actor, "delete", u, priv, 0, 0));
                 }
                 else if (com.key == "quit" || com.key == "exit")
                     break;
@@ -309,6 +325,7 @@ int main()
                     r.stock += num;
                     books.put(slot, r);
                     finance.add(FinanceRecord(cost, 0));
+                    logs.add(LogRecord(actor, "import", nisbn, priv, num, cost));
                     // TODO:ADD FINANCE jilu;
                 }
                 else if (com.key == "buy")
@@ -332,7 +349,7 @@ int main()
                     long long frac = (long long)(totp % 100);
                     printf("%s.%02lld\n", s128(totp / 100).c_str(), frac);
                     finance.add(FinanceRecord(totp, 1));
-
+                    logs.add(LogRecord(actor, "buy", nisbn, priv, (int)num, totp));
                 }
                 else if (com.key == "show finance")
                 {
@@ -356,6 +373,21 @@ int main()
                             t.output();
                         }
                     }
+                }
+                else if (com.key == "report")
+                {
+                    if (session.get_privilege() < 7)
+                        throw err("low");
+                    if (com.C[0].s == "finance")
+                        finance.show();
+                    else if (com.C[0].s == "employee")
+                        logs.reportEmployee();
+                }
+                else if (com.key == "log")
+                {
+                    if (session.get_privilege() < 7)
+                        throw err("low");
+                    logs.show();
                 }
             }
             catch (const err &u)

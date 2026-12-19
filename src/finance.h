@@ -17,6 +17,7 @@ public:
 struct Total
 {
     __int128 totin, totout;
+    int numin,numout;
     void output() const;
 };
 
@@ -30,4 +31,5 @@ public:
     void add(FinanceRecord x);
     int count();
     Total recentSums(int k);
+    void show();
 };
